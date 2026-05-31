@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MobiliArt - Configurador de Muebles de Melamina Premium 3D</title>
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- --- HEADER NAVIGATION --- -->
+  <header>
+    <div class="logo">
+      <i class="fa-solid fa-couch"></i>
+      <span>MobiliArt</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-icon" id="btn-open-cart" data-tooltip="Ver mi Cotización">
+        <i class="fa-solid fa-receipt"></i>
+        <span id="cart-badge" style="position: absolute; top: -5px; right: -5px; background: var(--primary); color: var(--text-dark); font-size: 0.7rem; font-weight: 800; padding: 0.15rem 0.4rem; border-radius: 10px; display: none;">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- --- MAIN CONTAINER --- -->
+  <div class="app-container">
+    
+    <!-- LEFT SIDE: 3D INTERACTIVE STUDIO -->
+    <section class="visualizer-section">
+      <div class="studio-toolbar">
+        <div class="toolbar-group">
+          <button class="btn-icon" id="btn-auto-rotate" data-tooltip="Rotación Automática">
+            <i class="fa-solid fa-rotate"></i>
+          </button>
+          <button class="btn-icon" id="btn-reset-view" data-tooltip="Restaurar Cámara">
+            <i class="fa-solid fa-camera-rotate"></i>
+          </button>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn-icon" id="btn-toggle-doors" data-tooltip="Abrir/Cerrar Puertas">
+            <i class="fa-solid fa-door-open"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D Scene Viewport -->
+      <div class="viewport-3d" id="viewport">
+        <!-- Floor grid layout for spatial grounding -->
+        <div class="floor-grid"></div>
+        
+        <!-- 3D Transform scene -->
+        <div class="scene-3d" id="scene-3d">
+          <div class="mueble-3d" id="mueble-3d">
+            <!-- 3D components will be injected here dynamically by JavaScript -->
+          </div>
+          <!-- Floor projection shadow -->
+          <div class="cabinet-shadow" id="shadow-3d"></div>
+        </div>
+      </div>
+
+      <!-- User assistance helper -->
+      <div class="visualizer-helper">
+        <i class="fa-solid fa-arrows-to-eye"></i>
+        <span>Arrastra para rotar • Haz clic en las puertas para abrirlas</span>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDE: CONFIGURATION SIDEBAR -->
+    <aside class="configurator-sidebar">
+      <!-- Section Navigation Tabs -->
+      <div class="sidebar-tabs">
+        <button class="tab-btn active" data-tab="tab-tipo">
+          <i class="fa-solid fa-cubes"></i>
+          <span>Tipo</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-medidas">
+          <i class="fa-solid fa-ruler-combined"></i>
+          <span>Medidas</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-acabados">
+          <i class="fa-solid fa-palette"></i>
+          <span>Acabados</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-accesorios">
+          <i class="fa-solid fa-toolbox"></i>
+          <span>Accesorios</span>
+        </button>
+      </div>
+
+      <!-- Configuration Fields Scrollable Container -->
+      <div class="sidebar-content">
+        
+        <!-- TAB 1: FURNITURE CATALOG -->
+        <div class="panel-tab active" id="tab-tipo">
+          <div>
+            <h3 class="section-title">Modelo Base</h3>
+            <p class="subtitle">Selecciona el tipo de mueble de melamina a configurar</p>
+          </div>
+          <div class="card-grid">
+            <div class="select-card active" data-furniture="estanteria">
+              <i class="fa-solid fa-bars"></i>
+              <h4>Estantería</h4>
+              <p>Repisas abiertas libres</p>
+            </div>
+            <div class="select-card" data-furniture="ropero">
+              <i class="fa-solid fa-door-closed"></i>
+              <h4>Ropero</h4>
+              <p>Con colgador y puertas</p>
+            </div>
+            <div class="select-card" data-furniture="escritorio">
+              <i class="fa-solid fa-laptop"></i>
+              <h4>Escritorio</h4>
+              <p>Mesa de trabajo limpia</p>
+            </div>
+            <div class="select-card" data-furniture="cocina">
+              <i class="fa-solid fa-kitchen-set"></i>
+              <h4>Alacena</h4>
+              <p>Módulo de cocina premium</p>
+            </div>
+            <div class="select-card" data-furniture="zapatero">
+              <i class="fa-solid fa-shoe-prints"></i>
+              <h4>Zapatero</h4>
+              <p>Frentes volcables compactos</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: MEASUREMENTS & DIMENSIONS -->
+        <div class="panel-tab" id="tab-medidas">
+          <div>
+            <h3 class="section-title">Dimensiones exactas</h3>
+            <p class="subtitle">Ajusta los milímetros a la medida de tu espacio (Límites dinámicos)</p>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span class="slider-label"><i class="fa-solid fa-arrows-up-down"></i> Altura</span>
+              <span class="slider-value" id="val-height">180 cm</span>
+            </div>
+            <input type="range" id="input-height" min="60" max="240" value="180">
+            <div class="slider-limits">
+              <span id="limit-height-min">60 cm</span>
+              <span id="limit-height-max">240 cm</span>
+            </div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span class="slider-label"><i class="fa-solid fa-arrows-left-right"></i> Ancho</span>
+              <span class="slider-value" id="val-width">80 cm</span>
+            </div>
+            <input type="range" id="input-width" min="30" max="120" value="80">
+            <div class="slider-limits">
+              <span id="limit-width-min">30 cm</span>
+              <span id="limit-width-max">120 cm</span>
+            </div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span class="slider-label"><i class="fa-solid fa-arrow-up-right-from-square"></i> Fondo (Profundidad)</span>
+              <span class="slider-value" id="val-depth">35 cm</span>
+            </div>
+            <input type="range" id="input-depth" min="20" max="60" value="35">
+            <div class="slider-limits">
+              <span id="limit-depth-min">20 cm</span>
+              <span id="limit-depth-max">60 cm</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: COLORS, EDGING, AND FRONTS -->
+        <div class="panel-tab" id="tab-acabados">
+          <!-- Melamine Color Palette -->
+          <div>
+            <h3 class="section-title">Melamina de 18mm</h3>
+            <p class="subtitle">Colores premium de alta resistencia</p>
+          </div>
+          <div class="color-grid">
+            <div class="color-card active" data-color="blanco">
+              <div class="color-circle c-blanco"></div>
+              <div class="color-details">
+                <h4>Blanco Premium</h4>
+                <span>Económico y brillante</span>
+              </div>
+            </div>
+            <div class="color-card" data-color="roble">
+              <div class="color-circle c-roble"></div>
+              <div class="color-details">
+                <h4>Roble Bardolino</h4>
+                <span>Vetas naturales claras</span>
+              </div>
+            </div>
+            <div class="color-card" data-color="nogal">
+              <div class="color-circle c-nogal"></div>
+              <div class="color-details">
+                <h4>Nogal Terracina</h4>
+                <span>Marrón profundo cálido</span>
+              </div>
+            </div>
+            <div class="color-card" data-color="wenge">
+              <div class="color-circle c-wenge"></div>
+              <div class="color-details">
+                <h4>Wengé Ceniza</h4>
+                <span>Estilo chocolate exótico</span>
+              </div>
+            </div>
+            <div class="color-card" data-color="gris">
+              <div class="color-circle c-gris"></div>
+              <div class="color-details">
+                <h4>Gris Grafito</h4>
+                <span>Sleek mate moderno</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edgeband Material -->
+          <div style="margin-top: 0.5rem;">
+            <h3 class="section-title">Canto protector (Borde)</h3>
+            <p class="subtitle">Determina la durabilidad y acabado de las esquinas</p>
+          </div>
+          <div class="card-grid">
+            <div class="select-card" data-edge="pvc-delgado">
+              <i class="fa-solid fa-border-none"></i>
+              <h4>PVC Delgado (0.4mm)</h4>
+              <p>Estándar y flexible</p>
+            </div>
+            <div class="select-card active" data-edge="pvc-grueso">
+              <i class="fa-solid fa-border-top-left"></i>
+              <h4>PVC Grueso (2.0mm)</h4>
+              <p>Anti-golpes redondeado</p>
+            </div>
+            <div class="select-card" data-edge="abs-premium">
+              <i class="fa-solid fa-square-full"></i>
+              <h4>ABS Premium</h4>
+              <p>Ecológico alto impacto</p>
+            </div>
+            <div class="select-card" data-edge="sin-borde">
+              <i class="fa-solid fa-scissors"></i>
+              <h4>Sin Borde</h4>
+              <p>Melamina al natural</p>
+            </div>
+          </div>
+
+          <!-- Front Door Pattern Model -->
+          <div style="margin-top: 0.5rem;" id="front-pattern-section">
+            <h3 class="section-title">Estilo de Puerta / Frente</h3>
+            <p class="subtitle">Estructura del diseño superficial frontal</p>
+          </div>
+          <div class="card-grid" id="front-pattern-grid">
+            <div class="select-card active" data-front="liso">
+              <i class="fa-solid fa-border-all"></i>
+              <h4>Frente Liso</h4>
+              <p>Minimalista y plano</p>
+            </div>
+            <div class="select-card" data-front="ranurado">
+              <i class="fa-solid fa-grip-lines-vertical"></i>
+              <h4>Ranurado</h4>
+              <p>Canales modernos fresados</p>
+            </div>
+            <div class="select-card" data-front="moldura">
+              <i class="fa-regular fa-square"></i>
+              <h4>Con Moldura</h4>
+              <p>Neo-clásico europeo</p>
+            </div>
+            <div class="select-card" data-front="shaker">
+              <i class="fa-solid fa-table-cells-large"></i>
+              <h4>Tipo Shaker</h4>
+              <p>Recuadro contemporáneo</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: ACCESSORIES & HARDWARE -->
+        <div class="panel-tab" id="tab-accesorios">
+          <div>
+            <h3 class="section-title">Herrajes y Tiradores</h3>
+            <p class="subtitle">Personaliza los tiradores para frentes</p>
+          </div>
+          <div class="card-grid" id="handle-grid">
+            <div class="select-card" data-handle="ninguno">
+              <i class="fa-solid fa-hand-pointer"></i>
+              <h4>Push to Open</h4>
+              <p>Sistema sin tirador visible</p>
+            </div>
+            <div class="select-card active" data-handle="negro">
+              <i class="fa-solid fa-minus"></i>
+              <h4>Negro Mate</h4>
+              <p>Barra fina industrial</p>
+            </div>
+            <div class="select-card" data-handle="dorado">
+              <i class="fa-solid fa-circle"></i>
+              <h4>Dorado Cepillado</h4>
+              <p>Lujo contemporáneo</p>
+            </div>
+            <div class="select-card" data-handle="plata">
+              <i class="fa-solid fa-grip-lines"></i>
+              <h4>Acero Cepillado</h4>
+              <p>Plata clásico eterno</p>
+            </div>
+            <div class="select-card" data-handle="gola" id="card-handle-gola">
+              <i class="fa-solid fa-square-minus"></i>
+              <h4>Perfil Gola</h4>
+              <p>Aluminio oculto</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTELIGENT RECOMMENDATIONS BOX -->
+        <div class="recommendations-box">
+          <div class="rec-header">
+            <i class="fa-solid fa-wand-magic-sparkles animate-pulse"></i>
+            <span>Asistente de Diseño Inteligente</span>
+          </div>
+          <div class="rec-container" id="recommendations-container">
+            <!-- Dynamically populated recommendations -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- PRICING SUMMARY AND QUICK ACTION -->
+      <div class="price-footer">
+        <div class="price-display">
+          <span class="price-label">Presupuesto Estimado</span>
+          <div class="price-amount">
+            <span>S/.</span>
+            <span id="price-value">0.00</span>
+          </div>
+        </div>
+        <button class="btn-primary" id="btn-add-quote">
+          <i class="fa-solid fa-cart-plus"></i>
+          <span>Agregar a Cotización</span>
+        </button>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- --- OVERLAY FOR DRAWER & MODAL --- -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- --- SLIDE-OUT CART DRAWER --- -->
+  <div class="cart-drawer" id="cart-drawer">
+    <div class="cart-header">
+      <h3>
+        <i class="fa-solid fa-receipt"></i>
+        <span>Mi Cotización</span>
+        <span id="cart-count">0</span>
+      </h3>
+      <button class="btn-icon" id="btn-close-cart" style="padding: 0.35rem 0.5rem;">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Scrollable Cart items -->
+    <div class="cart-items" id="cart-items-container">
+      <!-- Items generated dynamically -->
+    </div>
+
+    <!-- Summary & Export Actions -->
+    <div class="cart-footer">
+      <div class="cart-summary">
+        <span class="cart-total-label">Total Neto Estimado:</span>
+        <span class="cart-total-amount">S/. <span id="cart-total-val">0.00</span></span>
+      </div>
+      <button class="btn-primary" id="btn-checkout-modal" style="width: 100%; justify-content: center; font-size: 1rem; padding: 1rem;">
+        <i class="fa-solid fa-paper-plane"></i>
+        <span>Enviar Cotización Completa</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- --- SEND QUOTATION DIALOG MODAL --- -->
+  <div class="modal" id="quote-modal">
+    <div class="modal-header">
+      <h3>Enviar Presupuesto a Medida</h3>
+      <button class="modal-close" id="btn-close-modal">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="client-name">Nombre Completo</label>
+        <input type="text" id="client-name" class="form-input" placeholder="Ej: Juan Pérez" required>
+      </div>
+      <div class="form-group">
+        <label for="client-phone">Número de WhatsApp</label>
+        <input type="tel" id="client-phone" class="form-input" placeholder="Ej: +51 987654321" required>
+      </div>
+      <div class="form-group">
+        <label for="client-email">Correo Electrónico (Opcional)</label>
+        <input type="email" id="client-email" class="form-input" placeholder="Ej: juan.perez@email.com">
+      </div>
+      <div class="form-group">
+        <label for="client-city">Ciudad / Distrito de Entrega</label>
+        <input type="text" id="client-city" class="form-input" placeholder="Ej: Miraflores, Lima" required>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="btn-simulate-pdf">
+        <i class="fa-solid fa-file-pdf"></i> PDF
+      </button>
+      <button class="btn-whatsapp" id="btn-submit-whatsapp">
+        <i class="fa-brands fa-whatsapp"></i> Enviar por WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <!-- --- TOAST POPUP NOTIFICATIONS --- -->
+  <div class="toast" id="toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toast-message">Mueble agregado a la cotización con éxito.</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
